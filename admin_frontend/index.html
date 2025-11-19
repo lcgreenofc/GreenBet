@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>GreenBet Admin</title>
+  <style>
+    body{font-family:Arial;background:#070707;color:#fff;padding:12px}
+    .box{background:#0b0b0b;padding:12px;border-radius:8px;margin-bottom:8px}
+    input,button{padding:8px;border-radius:6px;border:none}
+    .users{display:flex;gap:8px;flex-wrap:wrap}
+    .u{background:#111;padding:8px;border-radius:6px}
+  </style>
+  </head>
+  <body>
+    <h2>Admin Backoffice (Demo)</h2>
+    <div class="box">
+      <input id="adminkey" placeholder="admin key" value="adminkey123"/>
+      <button onclick="loadUsers()">Carregar usuários</button>
+    </div>
+    <div id="users" class="users"></div>
+    <script>
+      const API = 'http://localhost:8000/api';
+      async function loadUsers(){
+        const k = document.getElementById('adminkey').value;
+        const res = await fetch(API + '/admin/users?admin_key=' + k); const j = await res.json();
+        const container = document.getElementById('users'); container.innerHTML='';
+        for(const u of j.users){
+          const div = document.createElement('div'); div.className='u';
+          div.innerHTML = '<b>' + u.username + '</b><div>ID:'+u.id+'</div><div>Saldo: '+u.balance+'</div>' +
+                          '<button onclick="setBal('+u.id+')">Set Saldo 500</button>' +
+                          '<button onclick="kyc('+u.id+')">Set KYC ok</button>'
+          container.appendChild(div);
+        }
+      }
+      async function setBal(id){
+        const k = document.getElementById('adminkey').value;
+        await fetch(API + '/admin/set_balance?admin_key='+k+'&user_id='+id+'&balance=500',{method:'POST'});
+        loadUsers();
+      }
+      async function kyc(id){
+        const k = document.getElementById('adminkey').value;
+        await fetch(API + '/admin/kyc_update?admin_key='+k+'&user_id='+id+'&status=approved',{method:'POST'});
+        alert('kyc updated');
+      }
+    </script>
+  </body>
+</html>

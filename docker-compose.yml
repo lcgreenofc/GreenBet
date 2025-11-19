@@ -1,0 +1,13 @@
+version: '3.8'
+services:
+  web:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - GREENBET_ADMIN_KEY=adminkey123
+      - OPENPIX_API_KEY=${OPENPIX_API_KEY}
+      - OPENPIX_BASE_URL=${OPENPIX_BASE_URL}
+      - DATABASE_URL=sqlite:///./greenbet.db
+    volumes:
+      - ./backend:/app
